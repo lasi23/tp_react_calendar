@@ -1,55 +1,48 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
 import './App.css'
+import FormCalendar from './FormCalendar'
 
-const MONTH = [
-  "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
-];
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre']
+const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
+const DAY_LETTERS = DAYS.map(day => day[0])
 
-const DAY = [
-  "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"
-];
-
-const DAY_LETTER = DAY.map(val => val[0])
-
-function Day({jour, className}) {
-  return (
-    <div className={className}>
-      {jour}
-    </div>
-  ) 
+function Day({jour, className='', onClick}){
+  return <div className={className} onClick={onClick}>{jour}</div>
 }
 
 function App() {
   const ROW = []
-  for(let i = 1; i <= 31; i++){
-    ROW.push({
-      jour: i,
-      className: "backgroundOrange"
-    })
+
+  function handleClick(e){
+    const DIV_DAYS = document.querySelectorAll('.days div')
+    // DIV_DAYS.forEach(day => day.classList.contains("selected") ? day.classList.remove("selected") : null)
+    // e.currentTarget.classList.add("selected")
+    DIV_DAYS.forEach(day => day != event.target ? day.classList.remove("selected") : null)
+    event.target.classList.toggle("selected")
   }
-console.log({ROW})
-  return(
+  for(let i = 1; i <= 31; i++){
+    ROW.push(<Day jour={i} onClick={e=>handleClick(e)}  className={'backgroundOrange'} key={i}/>)
+  }
+
+  function handleSubmit(e){
+    e.preventDefault()
+    const INPUT = document.querySelectorAll('input')
+    INPUT.forEach(input=>console.log(input.value))
+  }
+
+  return (
     <>
     <article className='card'>
-      <h1>ok</h1>
-      <Day jour={MONTH[9]} className="month" />
-      <section className='grid-7'>
-        {DAY_LETTER.map((lettre, index) => {
-          return <Day key={index} jour={lettre}/>
-        }
-        )}
-      </section>
-      <section className='grid-7 day'>
-        {ROW.map((item, index) => {
-          return <Day key={index} jour={item.jour} className={item.className}/>
-        }
-        )}
-      </section>
+        <Day jour={MONTHS[9]} className={'month'}/>
+        <section className='grid-7'>
+            {DAY_LETTERS.map((day,index)=>{
+              return <Day jour={day} key={index}/>
+            })}
+        </section>
+        <section className='grid-7 days'>
+            {ROW}
+        </section>
     </article>
+    <FormCalendar onSubmit={handleSubmit}/>
     </>
     
   )
